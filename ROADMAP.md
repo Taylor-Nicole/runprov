@@ -29,7 +29,7 @@ have landed and are not yet in one.
 
 ## Features, by the state their decision record declares
 
-2 of 27 records name the release that shipped them, so *accepted* below
+2 of 30 records name the release that shipped them, so *accepted* below
 mixes shipped-long-ago with built-but-unreleased. The changelog and the tags are where
 shipping is actually recorded.
 
@@ -57,16 +57,19 @@ shipping is actually recorded.
 - **ADR-0026** One environment identity, and one comparison over two of them
 - **ADR-0027** An environment in a standard vocabulary says only what the record supports
 
-### Proposed — 4
+### Proposed — 7
 
 - **ADR-0012** A notebook run is not linear, and the record must say so
 - **ADR-0019** (T-35) `rerun` prints, and never runs
 - **ADR-0021** (T-37) Many histories are merged at read time, and never rewritten
 - **ADR-0023** A rebuild names its rank, and verifies what it built
+- **ADR-0028** An append-only ledger resolves its current row by a declared flag
+- **ADR-0029** Artifact identity excludes the provenance header, and a bundle is a declared set
+- **ADR-0030** A baseline records a decision, and a rise is itself an acceptance
 
 ### Shipped — 2
 
 - **ADR-0017** (T-33) One answer, two renderings, and the table is derived from the data — shipped in 0.7.0
 - **ADR-0018** (T-34) A policy is checked against the history, not remembered — shipped in 0.8.0
 
-Every one of the 27 decision records yielded a row; none was dropped.
+Every one of the 30 decision records yielded a row; none was dropped.
