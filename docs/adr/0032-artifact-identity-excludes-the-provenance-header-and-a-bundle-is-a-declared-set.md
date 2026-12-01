@@ -27,7 +27,8 @@ neither is reachable.
 
 `verify._body_verdict` answers *does this artifact's body still hash to what its own pin says*,
 streamed from `body_at`, the byte offset at which the pin block ends. It is private and reachable
-only through `verify_artifact`. `hashing._tree_stream` hashes `name\0digest\0` per member in the
+only through `verify_artifact`. `hashing._tree_stream` — which R-6 considered and does NOT use —
+hashes `name\0digest\0` per member in the
 order a key function puts the names, and takes the pairs as an argument — so it is already generic
 over a declared list and is not tied to the directory walk that is its only caller today.
 
@@ -62,10 +63,28 @@ wrote down, and a member that is absent is a finding rather than a smaller set.
 fields are ignored, because they describe the whole file including the header that R-1 excludes,
 and folding them in would restore the defect R-3 forbids one level up.
 
-**R-6.** **The bundle digest reuses `_tree_stream` and its ordering key, and introduces no second
-canonical form.** The `name\0digest\0` framing, the NUL that makes it injective, and
-`os.fsencode` for locale-stable ordering were each paid for once; ADR-0025's argument for one
-implementation of a canonical form applies here unchanged.
+**R-6.** **The bundle digest is the SHA-256 of a canonical manifest text, and it does NOT reuse
+`_tree_stream`.** The text is LF-separated with a trailing newline:
+
+```
+runprov.seal.bundle.v1
+<name><TAB><identity><TAB><body-offset>   # one line per member, sorted by the LINE's bytes in C order
+```
+
+**The first line is a domain separator, which is ADR-0025 R-1's rule and the reason this cannot be
+`_tree_stream`.** That function emits `name\0digest\0` repeated, with no room for a separator, and
+its output is committed across the released corpus as `sha256_tree` — so adding one inside it moves
+a value the cross-version corpus pins, and that corpus is the only check that sees a record-format
+regression. An earlier version of this requirement promised to reuse the function *and* introduce no
+second canonical form; those cannot both hold, and the promise was withdrawn on 2026-12-01 rather
+than weakened.
+
+**The ordering is plain C byte order over the whole line, NOT `_tree_stream`'s part-wise key.** That
+key exists so two machines agree on an order neither of them publishes; a manifest publishes its
+order, so there is nothing left to disagree about — and part-wise ordering is not reproducible with
+`sort`, which R-11 requires. Measured: under C byte order `b.csv` precedes `b/c.csv`, because `.` is
+`0x2E` and `/` is `0x2F`; under the part-wise key it does not. Both are correct answers to different
+questions, which is why this requirement names the question.
 
 **R-7.** **An idempotent re-write does not move the bundle digest.** Writing the same data again,
 with a fresh header, yields the same bundle digest. This is R-3 and R-5 composed, and it is the
@@ -84,6 +103,34 @@ reads as a measurement over a set it does not describe. `unresolved` is a verdic
 **R-10.** **The surface is reached as `runprov.seal` and nothing is added to `runprov.__all__`**,
 for the reason ADR-0031 R-9 states and measures.
 
+**R-11.** **The bundle publishes the manifest it hashed, including each member's body offset, and a
+reviewer who never installed this package can recompute every value in it.** This is R-A6 of
+`SPEC-SEAL-AND-SIGNATURE-2026-10-20.md` applied to a bundle — *a seal whose body cannot be
+reproduced by hand is a number, not a commitment* — and it is what satisfies that specification's
+§3 filter, inherited from ADR-0016 R-12. **The offset is published rather than derived because a
+reviewer cannot reliably derive it:** `read_pins` ends a pin block at the first line that does not
+carry the comment marker, or — once the declared entries are complete — at the first marker line it
+cannot classify, and an empty marker makes the question undecidable. Three recipes, each measured
+on 2026-12-01 over a three-member bundle:
+
+```
+sha256sum bundle-manifest.txt                      # the bundle digest
+tail -n +2 bundle-manifest.txt | LC_ALL=C sort -c  # the order was not rigged
+tail -c +$((OFFSET+1)) <name> | sha256sum          # one member's identity
+```
+
+The first reproduced the Python value exactly, the second exited 0, the third agreed for all three
+members including one in a subdirectory, an idempotent re-write left the bundle digest unmoved, and
+one member's changed body moved it. A recipe that cannot fail would be worse than none.
+
+**R-12.** **The identity in the manifest is the full 64 hex characters of the SHA-256, never the
+pin's sixteen.** `PIN_DIGEST_CHARS` is a display compromise inside an artifact header, where the
+digest competes for line width; a bundle digest is published to be cited and must carry full
+collision resistance. The two are a different quantity that happens to be derived from the same
+hash, which is the distinction `pkgset.py` already records about this constant in its own words. A
+bundle digest published at the short width could not be widened later without every published value
+changing, so this is settled here rather than at build time.
+
 ## Consequences
 
 Promoting `_body_verdict` makes a private three-valued answer a public one, and R-2 is what keeps
@@ -94,6 +141,22 @@ prevent, wearing a simpler signature.
 deliberately ignores a line-ending change; identity asks *has anyone touched this file*, where a
 line-ending change is a touch. Both remain, and `hashing.py` already states why.
 
+**AND THE STANDARDS DECISION REACHES THIS RECORD, which it had not.** Taylor closed D-6 of
+`SPEC-SEAL-AND-SIGNATURE-2026-10-20.md` — *emit the standards*, RO-Crate for the deposit bundle and
+BagIt (RFC 8493) for the manifest — and that ruling was sent to the hand-off INVARIANTS and never
+written there, so this record was drafted without it. **The manifest R-6 defines is deliberately NOT
+BagIt-shaped, and the reason is the whole point of R-1.** A BagIt `manifest-sha256.txt` carries
+WHOLE-FILE digests and is verified with `sha256sum -c`; identity is a BODY digest. A file that
+looked like BagIt and carried body digests would make `sha256sum -c` report FAILED on every
+unmodified artifact — a false alarm, which is worse than an unfamiliar format, and it is this
+project's own measured lesson that a check which cries wolf teaches its audience to ignore it.
+
+**So a deposit emits both, and they answer different questions.** `manifest-sha256.txt` answers
+*did these exact bytes arrive*, is valid at the moment of deposit, and needs no explanation to
+anyone. The bundle manifest answers *is this the same data, whatever the provenance headers now
+say*, and survives a re-stamp that moves every whole-file digest. That is ADR-0024's rule a third
+time: two questions, two digests, and collapsing them produces a value that answers neither.
+
 ## Alternatives
 
 **`sha256sum` over the whole artifact.** Rejected: it is a different quantity by construction, and
@@ -102,6 +165,15 @@ the difference is exactly the provenance this package writes.
 **A bundle over a directory.** Rejected by R-4. It is cheaper and it answers a different question,
 and the consumer that will adopt this needs the declared set.
 
-**Storing the bundle's member identities in the bundle record.** Deferred rather than rejected: it
-would let a reader see *which* member moved without re-reading every file, at the cost of a record
-that can disagree with the files it describes. Worth a record of its own if a consumer asks.
+**Deriving the bundle digest at read time and storing nothing.** This is what the record said
+before 2026-12-01 — the member identities were *"deferred rather than rejected"* — and R-11 now
+requires the manifest to be published, which reverses it. The reason is R-A3 of the seal
+specification, stated there about the seal and true here unchanged: **a value recomputed later is
+not a commitment to anything.** The cost that deferral was protecting against is real — a published
+manifest can disagree with the files it describes — but that disagreement is the finding, not a
+defect in the design: it is precisely what R-11's third recipe detects.
+
+**A BagIt-shaped manifest carrying body digests.** Rejected, and this is the sharpest of the three
+because it is the one that looks right: `sha256sum -c` over it reports FAILED for every artifact
+whose provenance was re-stamped and whose data never moved. Format compatibility without tool
+compatibility is a trap, not interoperability.
