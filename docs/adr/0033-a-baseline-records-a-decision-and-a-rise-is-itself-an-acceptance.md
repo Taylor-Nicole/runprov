@@ -59,11 +59,37 @@ corrupt file.
 **R-7.** **The surface is reached as `runprov.accept` and nothing is added to `runprov.__all__`**,
 for the reason ADR-0031 R-9 states and measures.
 
+**R-8.** **An exclusion names its subject, and an exclusion whose subject no longer resolves is
+reported and RETIRED.** Retirement appends a row; it never deletes history and it never leaves the
+exclusion carried silently. This is the rule this project already holds about guards — *an
+exemption whose subject is never asserted silently starts covering nothing, or everything* — and
+`SPEC-SEAL-AND-SIGNATURE-2026-10-20.md` R-D3 is its other instance: a declaration whose file is
+deleted is reported and retired from the far end, *"not an error"*.
+
+**THE HISTORY GROWS AND THE LIVE SET DOES NOT, and conflating the two is what makes a growing
+exemption list look like a design choice.** The sequence of decisions is append-only under
+ADR-0031 R-1 and must grow — who raised a bar and why is the whole point. The LIVE exclusion set
+is not that sequence: it is what the sequence resolves to under ADR-0031 R-2's current flag, so a
+retirement is a new current row and costs one append. An earlier version of this record's
+Consequences said the register *"grows without bound, by design"* without drawing that line, which
+reads as licence for an exclusion nobody can ever remove.
+
+**THE CONTROL THIS REQUIREMENT OWES, AND IT CANNOT BE WRITTEN YET.** Acceptance of this record
+must land a check demonstrated RED against a register holding an exclusion whose subject is gone.
+There is no `runprov/accept.py`, so that control has nothing to run against today, and a test
+skipped until the module exists is a test that executes nowhere — this project has measured that
+a skip guard firing everywhere is worse than an absent one. **So the control is a condition of
+ACCEPTANCE, named here rather than deferred to memory.**
+
 ## Consequences
 
-The acceptance record grows without bound, by design: the point is the sequence of decisions, and
+The acceptance HISTORY grows without bound, by design: the point is the sequence of decisions, and
 a store that keeps only the current baseline cannot answer who raised it or why. `prune` removes
-in-flight markers and does not touch records, so nothing existing will reclaim them.
+in-flight markers and does not touch records, so nothing existing will reclaim them. **The live
+exclusion set does NOT grow without bound** — R-8 retires an exclusion whose subject is gone, by
+appending a row rather than by deleting one. This paragraph said *"the acceptance record grows
+without bound"* until 2026-12-01, which did not distinguish the two and read as licence for an
+exclusion nobody could remove.
 
 R-2 makes the ordinary case cost a write. A project that accepts a rise does so deliberately and
 once, so the cost falls where the decision is taken rather than on every check.

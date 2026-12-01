@@ -59,6 +59,21 @@ property a test can plant against: rewrite the pin, assert the digest is unchang
 filesystem — a file arriving beside the others joins the set silently. A bundle is a list someone
 wrote down, and a member that is absent is a finding rather than a smaller set.
 
+**A BUNDLE IS A FIXITY CLAIM AND NEVER A COMPLETENESS CLAIM**, and that sentence is what keeps
+this requirement from reading as a contradiction of the one beside it.
+`SPEC-SEAL-AND-SIGNATURE-2026-10-20.md` R-D1 forbids declaring a file list — *"never a file
+list"* — where this requires one. Both are right, because they answer opposite questions and
+guard opposite failures: **discovery needs a walk** and omission is its failure, so R-D1
+quantifies over the filesystem; **fixity needs an enumeration** and silent accretion is its
+failure, so a bundle is a list. R-D1's own side 1 is `git ls-files`, which is a list produced by
+a walk, so what it forbids is a HAND-WRITTEN one.
+
+**The boundary is the deleted member, and the two rules dispose of it oppositely.** R-D3 reports
+a declared-but-absent file and retires the declaration, *"not an error"*; R-4 above calls an
+absent member a finding. That is legitimate **only because the two lists are different lists** —
+one is the set a project must cover, the other is the set someone froze — and a reader who takes
+either rule for the general case will apply it to the wrong question.
+
 **R-5.** **The bundle digest is over member identities only.** The pin's own `sha256` and `bytes`
 fields are ignored, because they describe the whole file including the header that R-1 excludes,
 and folding them in would restore the defect R-3 forbids one level up.
