@@ -41534,7 +41534,7 @@ def test_every_temporary_file_THIS_PACKAGE_WRITES_is_counted_as_debris_by_verify
         for number, line in enumerate(source.read_text(encoding="utf-8").split("\n"), 1):
             if "with_name(f" in line and "TEMP_SUFFIX" in line:
                 constructors[f"{source.name}:{number}"] = line.strip()
-    assert sorted(constructors) == ["_atomic.py:136", "run.py:712"], (
+    assert sorted(constructors) == ["_atomic.py:136", "run.py:716"], (
         f"the set of places that CONSTRUCT a temporary name has changed: {constructors}. "
         f"Each one is a separate copy of the shape `verify.collect` matches on, so each needs a "
         f"leg above. Two writers and one reader is already one fact in three files."
@@ -42772,6 +42772,122 @@ def test_an_artifact_with_no_body_digest_is_not_reported_as_altered(tmp_path, mo
     result = runprov.verify.verify_artifact(art, tmp_path)
     assert result["status"] == "OK", result
     assert not result.get("body_checked"), "and it must not claim to have checked"
+
+
+def _rendered_pin(tmp_path, *, body, late, n_inputs, after=None):
+    """A pin rendered the documented way — `fh.write(run.header())` — plus the artifact.
+
+    Returns `(header_text, artifact_path)`. `after` appends a marker-prefixed line AFTER the
+    whole header, which is the ONE placement ADR-0034 R-2 forbids and the plant R-3 reads back.
+    """
+    root = tmp_path / f"b{int(body)}l{int(late)}n{n_inputs}{'p' if after else ''}"
+    root.mkdir()
+    for i in range(n_inputs):
+        (root / f"in{i}.csv").write_text(f"c,{i}\n", encoding="utf-8")
+    runprov.configure(root=root, run_log=root / "runs.jsonl", allow_late_inputs=late)
+    out = root / "out.csv"
+    with runprov.Run("r", provenance=root / "p.json") as run:
+        for i in range(n_inputs):
+            run.input(root / f"in{i}.csv")
+        head = run.header(body_digest=("0" * 16) if body else None)
+        if after is not None:
+            head = head.rstrip("\n") + "\n" + after + "\n"
+        out.write_bytes(head.encode("utf-8") + b"x,9\n")
+    return head, out
+
+
+#: THE SHAPES `header()` CAN RENDER, as a product rather than a sample. Each flag is an `if` in
+#: the renderer, so the product is the population — and a new flag makes this tuple wrong in a
+#: way a reader can see, which a hand-picked sample would not.
+_PIN_SHAPES = [
+    {"body": body, "late": late, "n_inputs": n}
+    for body in (True, False)
+    for late in (True, False)
+    for n in (2, 0)
+]
+
+
+def test_the_pin_the_writer_renders_is_exactly_the_pin_the_reader_consumes(tmp_path, monkeypatch):
+    """[ADR-0034 R-1]. `body_at` is where artifact identity STARTS, so a line the writer emits
+    and the reader does not consume is not a cosmetic loss: those bytes join the body, and the
+    artifact's identity changes without anybody editing its data.
+
+    DERIVED ON BOTH SIDES, which is what keeps this from being a list of field names. The left
+    side is the real renderer's output length; the right is the real reader's offset. Any line
+    that falls between them is red whatever it is — a field, a second count line, a blank, a
+    note nobody classified — so a construct no one has thought of cannot slip through."""
+    monkeypatch.chdir(tmp_path)
+    assert len(_PIN_SHAPES) == 8, "the renderer has three optional parts; the product is 8"
+    seen = []
+    for shape in _PIN_SHAPES:
+        head, art = _rendered_pin(tmp_path, **shape)
+        (pin,) = runprov.verify.read_pins(art)
+        seen.append(len(pin["fields"]))
+        assert pin["body_at"] == len(head.encode("utf-8")), (
+            f"{shape}: the reader stopped at byte {pin['body_at']} of a "
+            f"{len(head.encode('utf-8'))}-byte pin, so the remainder is inside the body "
+            f"and this artifact's identity covers part of its own provenance"
+        )
+    #: NOT VACUOUS: a reader returning no fields at all would satisfy the loop above.
+    assert min(seen) >= 3, f"read {seen} field(s) per shape; this asserted nothing"
+
+
+def test_every_pin_field_is_rendered_before_the_inputs_block(tmp_path, monkeypatch):
+    """[ADR-0034 R-2]. R-1 says what must hold; this says where the next field goes, because a
+    property gives an author no hint and the reader's terminator is the entry count.
+
+    CLASSIFIED WITH THE READER'S OWN REGEXES **IN THE READER'S OWN ORDER**, never a second copy
+    of either. The order is the part that bites: `  inputs     : NONE REGISTERED` matches `_FIELD`
+    as well as `_NONE`, and `read_pins` resolves it as `_NONE` because that branch comes first —
+    so a test applying the patterns independently calls the terminator a field and fails on the
+    no-inputs shapes. Measured while writing this: 8 shapes, the two with no inputs red."""
+    monkeypatch.chdir(tmp_path)
+    checked = 0
+    for shape in _PIN_SHAPES:
+        head, _ = _rendered_pin(tmp_path, **shape)
+        bodies = [ln[len("# ") :] for ln in head.splitlines() if ln.startswith("# ")]
+        fields, ends = [], []
+        for i, b in enumerate(bodies):
+            #: FIRST MATCH WINS, in `read_pins`' order: entry, count, none, field.
+            if runprov.verify._ENTRY.match(b):
+                continue
+            if runprov.verify._COUNT.match(b) or b.startswith(runprov.verify._NONE):
+                ends.append(i)
+            elif runprov.verify._FIELD.match(b):
+                fields.append(i)
+        assert fields and ends, f"{shape}: {len(fields)} field(s), {len(ends)} terminator(s)"
+        assert max(fields) < min(ends), (
+            f"{shape}: a field is rendered at line {max(fields)} and the inputs block opens at "
+            f"{min(ends)}, so the reader stops before reaching it"
+        )
+        checked += 1
+    assert checked == len(_PIN_SHAPES), f"{checked} shape(s) checked"
+
+
+def test_the_reader_stops_at_the_declared_entries_and_that_is_a_guarantee(tmp_path, monkeypatch):
+    """[ADR-0034 R-3]. The terminator exists because `header(comment="")` is legal: with an
+    empty marker every line of the DATA "starts with" the marker, so the marker test alone
+    cannot end the block and the reader would walk the whole artifact.
+
+    So this asserts the stop rather than treating it as a limitation — anyone who would make the
+    reader tolerant instead of keeping R-2 has to change this test and answer that hazard. The
+    control matters as much as the plant: the same field BEFORE the entries IS read."""
+    monkeypatch.chdir(tmp_path)
+    planted = "#   seal       : " + "f" * 16
+    head, art = _rendered_pin(tmp_path, body=True, late=False, n_inputs=2, after=planted)
+    assert head.count(planted) == 1, "the plant did not apply; this test proves nothing"
+    (pin,) = runprov.verify.read_pins(art)
+    assert "seal" not in pin["fields"], (
+        f"a field after the declared entries was read, so the terminator is gone and an empty "
+        f"comment marker would now walk the data section: {sorted(pin['fields'])}"
+    )
+    assert pin["body_at"] < len(head.encode("utf-8")), "and those bytes fell into the body"
+
+    #: THE CONTROL, so "unread" is proved to be about POSITION and not about the field's name.
+    ok, art_ok = _rendered_pin(tmp_path, body=True, late=False, n_inputs=2)
+    (clean,) = runprov.verify.read_pins(art_ok)
+    assert "body" in clean["fields"], "a field before the entries must be read"
+    assert clean["body_at"] == len(ok.encode("utf-8")), "and the clean pin satisfies R-1"
 
 
 def test_the_report_says_how_many_artifacts_could_be_asked_at_all(tmp_path, monkeypatch, capsys):

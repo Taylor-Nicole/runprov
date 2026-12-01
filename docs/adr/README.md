@@ -57,3 +57,4 @@ A *Proposed* ADR is the right place to think out loud. It is not a promise.
 | [0031](0031-an-append-only-ledger-resolves-its-current-row-by-a-declared-flag.md) | An append-only ledger resolves its current row by a declared flag | Proposed |
 | [0032](0032-artifact-identity-excludes-the-provenance-header-and-a-bundle-is-a-declared-set.md) | Artifact identity excludes the provenance header, and a bundle is a declared set | Proposed |
 | [0033](0033-a-baseline-records-a-decision-and-a-rise-is-itself-an-acceptance.md) | A baseline records a decision, and a rise is itself an acceptance | Proposed |
+| [0034](0034-the-pin-block-a-writer-renders-and-a-reader-consumes-are-the-same-bytes.md) | The pin block a writer renders and a reader consumes are the same bytes | Accepted |

@@ -29,11 +29,11 @@ have landed and are not yet in one.
 
 ## Features, by the state their decision record declares
 
-2 of 30 records name the release that shipped them, so *accepted* below
+2 of 31 records name the release that shipped them, so *accepted* below
 mixes shipped-long-ago with built-but-unreleased. The changelog and the tags are where
 shipping is actually recorded.
 
-### Accepted — 21
+### Accepted — 22
 
 - **ADR-0001** Where records are written, and how a team changes it
 - **ADR-0002** Warning when a read bypasses registration
@@ -56,6 +56,7 @@ shipping is actually recorded.
 - **ADR-0025** The canonical package set, and exactly one implementation of it
 - **ADR-0026** One environment identity, and one comparison over two of them
 - **ADR-0027** An environment in a standard vocabulary says only what the record supports
+- **ADR-0034** The pin block a writer renders and a reader consumes are the same bytes
 
 ### Proposed — 7
 
@@ -72,4 +73,4 @@ shipping is actually recorded.
 - **ADR-0017** (T-33) One answer, two renderings, and the table is derived from the data — shipped in 0.7.0
 - **ADR-0018** (T-34) A policy is checked against the history, not remembered — shipped in 0.8.0
 
-Every one of the 30 decision records yielded a row; none was dropped.
+Every one of the 31 decision records yielded a row; none was dropped.

@@ -62,6 +62,8 @@ this package refuses everywhere else — `git_status_captured: false` exists for
 reason — and a CI gate that goes green over a directory whose artifacts carry no pins is
 worse than no gate, because someone will trust it.
 Its `--format json` answer is ADR-0017, T-33: one builder, two renderings.
+`read_pins`' stop at the declared entry count, and the `body_at` it reports, are ADR-0034: the
+pin block this reads must be exactly the bytes `header()` wrote, or identity covers provenance.
 """
 
 from __future__ import annotations

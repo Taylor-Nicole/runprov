@@ -19,6 +19,10 @@ a description and a fact.
 
 What is deliberately excluded from `header()` is documented on that method: no timestamp,
 no run id. Both were tried; both made every pinned artifact differ on every run.
+
+WHERE A NEW PIN FIELD GOES IS ADR-0034, and it is not a style question: `read_pins` ends the
+block at the declared entry count, so a field rendered after the inputs block reaches no reader
+AND falls inside the body, moving the artifact's identity. Before the inputs block, always.
 """
 
 from __future__ import annotations

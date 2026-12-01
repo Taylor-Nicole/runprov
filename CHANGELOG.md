@@ -9,6 +9,26 @@ is a fix nobody checked.
 
 ## [Unreleased]
 
+### Added — the pin block a writer renders and a reader consumes are the same bytes (ADR-0034)
+
+`body_at` is where artifact identity starts, so a pin line the writer emits and the reader does
+not consume does not merely go unread: those bytes join the body, and an artifact nobody edited
+reports **ALTERED**. Measured by planting a field after the inputs block — `body_at` **278**
+against a **312**-byte header with two inputs, **295** against **329** with none.
+
+Three requirements, each with a citing test. The property is that `read_pins`' `body_at` equals
+the rendered header's length in bytes, derived on both sides from the real renderer and the real
+reader rather than from any list of field names — measured equal across all **8** shapes
+`header()` can produce, **244** to **461** bytes. A field is therefore rendered before the inputs
+block, and the reader's stop at the declared entry count is asserted as a guarantee: it exists
+because `header(comment="")` is legal, and with an empty marker every line of the data section
+starts with the marker.
+
+**No behaviour changes and no promised name is added** — `docs/public-surface.txt` is
+byte-identical. What changes is that the next pin field cannot be added in the one place that
+would silently move every artifact's identity.
+
+
 ### Fixed — the decimal-versus-binary megabyte error is 4.9 %, not 4.8 %
 
 `(2**20 - 10**6) / 10**6` is **4.8576**, which rounds to **4.9**; the other base,
