@@ -1,14 +1,23 @@
-# 29. Artifact identity excludes the provenance header, and a bundle is a declared set
+# 32. Artifact identity excludes the provenance header, and a bundle is a declared set
 
 - **Status:** Proposed — the second of three records absorbing the artifact-provenance features
-  evaluated as a separate `provkit` package and declined; ADR-0028 states that evaluation. This
+  evaluated as a separate `provkit` package and declined; ADR-0031 states that evaluation. This
   one is the smallest of the three in new mechanism and the largest in what it makes promised:
   most of what it specifies is already built and private. Depends on ADR-0006 for the pin's
-  self-sufficiency, ADR-0022 for a declined digest, and ADR-0028 for where a re-pin is recorded.
+  self-sufficiency, ADR-0022 for a declined digest, and ADR-0031 for where a re-pin is recorded.
 - **Applies to:** `runprov/hashing.py`, `runprov/verify.py`
-- **Note:** both files already hold the mechanism this record specifies and neither is changed in
-  substance by it. `runprov/seal.py` does not exist yet, and the commit that accepts this record
-  names it above. Declared while still proposed for the reason ADR-0028's note gives.
+- **Note:** `runprov/hashing.py` holds the constants and the ordering primitive unchanged, but
+  `runprov/verify.py` MUST change: `_body_verdict` computes the body digest and discards it,
+  returning only `bool | None`, so nothing in the package returns the quantity R-5 hashes. An
+  earlier version of this line claimed neither file changes in substance; that was measured false
+  on 2026-12-01 and it made the build look smaller than it is. R-1's *promoted rather than
+  reimplemented* holds for the ALGORITHM and not for the surface. `runprov/seal.py` does not exist
+  yet, and the commit that accepts this record names it above. Declared while still proposed for the reason ADR-0031's note gives.
+- **Renumbered:** from 0029 on 2026-12-01, before anything cited it, and this is the record the
+  renumbering was really for. `ADR-029` is a DIFFERENT, legacy series carried eleven times in
+  `runprov/*.py` — including the docstring of `_tree_stream`, which reads *ADR-029 R9* and is
+  the exact function R-6 below names. A reader resolving R-6 against that docstring would
+  conflate two records at the one point where they touch.
 
 ## Context
 
@@ -64,7 +73,7 @@ property a consumer actually depends on.
 
 **R-8.** **A re-pin is recorded, with `by` and `why`, as a row in the register.** An intended
 change leaves the tree dirty and there is otherwise no clean moment to re-pin, so the operation
-exists; what it must not be is a silent file edit. ADR-0028 holds the row.
+exists; what it must not be is a silent file edit. ADR-0031 holds the row.
 
 **R-9.** **A member that cannot answer for itself makes the bundle digest unresolved, never a
 value.** This is R-2 carried into the bundle, and it is the requirement the originating brief did
@@ -73,7 +82,7 @@ shortcuts — hashing the whole file instead, or omitting the member — both pr
 reads as a measurement over a set it does not describe. `unresolved` is a verdict.
 
 **R-10.** **The surface is reached as `runprov.seal` and nothing is added to `runprov.__all__`**,
-for the reason ADR-0028 R-9 states and measures.
+for the reason ADR-0031 R-9 states and measures.
 
 ## Consequences
 

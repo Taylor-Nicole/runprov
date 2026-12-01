@@ -1,11 +1,11 @@
-# 28. An append-only ledger resolves its current row by a declared flag
+# 31. An append-only ledger resolves its current row by a declared flag
 
 - **Status:** Proposed — the first of three records absorbing the artifact-provenance features
   evaluated as a separate `provkit` package and declined. That evaluation ran the five-check
   package test and failed two of them: the surface co-evolves with runprov, which makes it a
   distributed monolith rather than an independent package, and the surface is thin. runprov
   already records *runs*; these three records extend provenance to the *artifact*. Specifies the
-  ledger primitive alone. Identity and sealing are ADR-0029; acceptance is ADR-0030, which writes
+  ledger primitive alone. Identity and sealing are ADR-0032; acceptance is ADR-0033, which writes
   its rows through this one.
 - **Applies to:** `runprov/sinks.py`, `runprov/chain.py`
 - **Note:** both files are read and built upon by this record and neither is changed by it.
@@ -13,6 +13,11 @@
   above. Declared while still proposed on the ADR-0020 and ADR-0023 precedent, so that the
   two-way agreement between a module's docstring and this field forces the status flip on the
   day the module lands rather than a release later.
+- **Renumbered:** from 0028 on 2026-12-01, before anything cited it. `ADR-028` is a DIFFERENT,
+  legacy record from the monorepo this package was extracted from, carried in `runprov/*.py`;
+  this index's own README names it among the numbers whose files are not in this repository.
+  The four-digit guard regex cannot see a three-digit citation, so the two series pass each
+  other silently. Taylor ruled the renumbering rather than documenting the collision.
 
 ## Context
 

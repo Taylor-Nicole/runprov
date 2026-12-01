@@ -54,6 +54,6 @@ A *Proposed* ADR is the right place to think out loud. It is not a promise.
 | [0025](0025-the-canonical-package-set-and-one-implementation-of-it.md) | The canonical package set, and exactly one implementation of it | Accepted |
 | [0026](0026-one-environment-identity-and-one-comparison-over-two-of-them.md) | One environment identity, and one comparison over two of them | Accepted |
 | [0027](0027-an-environment-in-a-standard-vocabulary-says-only-what-the-record-supports.md) | An environment in a standard vocabulary says only what the record supports | Accepted |
-| [0028](0028-an-append-only-ledger-resolves-its-current-row-by-a-declared-flag.md) | An append-only ledger resolves its current row by a declared flag | Proposed |
-| [0029](0029-artifact-identity-excludes-the-provenance-header-and-a-bundle-is-a-declared-set.md) | Artifact identity excludes the provenance header, and a bundle is a declared set | Proposed |
-| [0030](0030-a-baseline-records-a-decision-and-a-rise-is-itself-an-acceptance.md) | A baseline records a decision, and a rise is itself an acceptance | Proposed |
+| [0031](0031-an-append-only-ledger-resolves-its-current-row-by-a-declared-flag.md) | An append-only ledger resolves its current row by a declared flag | Proposed |
+| [0032](0032-artifact-identity-excludes-the-provenance-header-and-a-bundle-is-a-declared-set.md) | Artifact identity excludes the provenance header, and a bundle is a declared set | Proposed |
+| [0033](0033-a-baseline-records-a-decision-and-a-rise-is-itself-an-acceptance.md) | A baseline records a decision, and a rise is itself an acceptance | Proposed |

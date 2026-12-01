@@ -63,9 +63,9 @@ shipping is actually recorded.
 - **ADR-0019** (T-35) `rerun` prints, and never runs
 - **ADR-0021** (T-37) Many histories are merged at read time, and never rewritten
 - **ADR-0023** A rebuild names its rank, and verifies what it built
-- **ADR-0028** An append-only ledger resolves its current row by a declared flag
-- **ADR-0029** Artifact identity excludes the provenance header, and a bundle is a declared set
-- **ADR-0030** A baseline records a decision, and a rise is itself an acceptance
+- **ADR-0031** An append-only ledger resolves its current row by a declared flag
+- **ADR-0032** Artifact identity excludes the provenance header, and a bundle is a declared set
+- **ADR-0033** A baseline records a decision, and a rise is itself an acceptance
 
 ### Shipped — 2
 

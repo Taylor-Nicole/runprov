@@ -1,15 +1,17 @@
-# 30. A baseline records a decision, and a rise is itself an acceptance
+# 33. A baseline records a decision, and a rise is itself an acceptance
 
 - **Status:** Proposed — the third of three records absorbing the artifact-provenance features
-  evaluated as a separate `provkit` package and declined; ADR-0028 states that evaluation. This is
+  evaluated as a separate `provkit` package and declined; ADR-0031 states that evaluation. This is
   the one with no prior art in this package: nothing here records a human decision today. Writes
-  its rows through ADR-0028 and compares quantities ADR-0029 may supply.
+  its rows through ADR-0031 and compares quantities ADR-0032 may supply.
 - **Note:** this record declares no `Applies to:` field, because every file it would govern is one
   the accepting commit creates. ADR-0021 is the precedent for a proposed record that declares
   nothing. The cost is stated rather than hidden: the two-way agreement that forces a status flip
   on the day the code lands cannot reach a record with no field, so this one is the likeliest of
   the three to be left proposed through the release that ships it, which is the hole ADR-0017 fell
   through. Accepting it must therefore name its targets in the same commit.
+- **Renumbered:** from 0030 on 2026-12-01, for contiguity with its two siblings rather than for
+  a collision of its own; no legacy `ADR-030` is cited anywhere in either repository.
 
 ## Context
 
@@ -42,12 +44,12 @@ A check reading *three things are excluded* passes when the three are the wrong 
 reading *the exclusion set is not empty* passes when it holds anything at all. Both have shipped
 here, which is why this is a requirement and not advice.
 
-**R-4.** **An acceptance is a row in the register.** It is therefore append-only by ADR-0028 R-1
-and tamper-evident by ADR-0028 R-8, with no storage mechanism of its own.
+**R-4.** **An acceptance is a row in the register.** It is therefore append-only by ADR-0031 R-1
+and tamper-evident by ADR-0031 R-8, with no storage mechanism of its own.
 
 **R-5.** **runprov holds no opinion about what the quantity is.** The consumer supplies the
 subject of the comparison and its direction. A package that knew which quantities may rise would
-be holding a domain opinion, which ADR-0028 R-7 forbids one module over.
+be holding a domain opinion, which ADR-0031 R-7 forbids one module over.
 
 **R-6.** **A baseline that cannot be read is unresolved, and never a pass.** A missing, truncated
 or unparseable baseline reports that it could not be read. Silence reads as a pass to every later
@@ -55,7 +57,7 @@ reader, and a ratchet whose unreadable state is green is a ratchet that disappea
 corrupt file.
 
 **R-7.** **The surface is reached as `runprov.accept` and nothing is added to `runprov.__all__`**,
-for the reason ADR-0028 R-9 states and measures.
+for the reason ADR-0031 R-9 states and measures.
 
 ## Consequences
 
