@@ -43,6 +43,22 @@ a capability this repository already uses, the publisher or parent of the named 
 corpus of what it has already produced -- and say which you checked. A search scoped by the
 subject's name finds what has been labelled, which is the opposite of what is missing.
 
+**A REMEDY RESTS ON A CLAIM ABOUT THE WORLD, AND A GREEN GATE CANNOT HOLD IT.** Measured
+2026-12-08, and it is the only failure here where the OUTPUT was correct and the POINT was not:
+twenty-two bibliography entries were moved into page footnotes to clear a venue's twelve-reference
+cap, thirteen tools were refactored to read the new channel, 40 of 41 gates went green, and the
+cap was never cleared — the publisher moves a footnote that is a complete reference back into the
+reference list, and all twenty-two were written in that form. **The tell is the sentence that
+names the benefit.** *"The cap is now four over instead of twenty-six"* is a claim about a VENUE,
+and nothing local quantifies over it. When a task's headline benefit is a fact about someone
+else's rules, that fact is the premise: go and read THEIR document before writing the sentence,
+and prefer the corpus of what they have already published — the article this plan was copied from
+had the answer printed on page 6, in two copies on this disk, the whole time. The mechanism is
+`## Rests on` on every frontier node, which `tools/node-contract.py` refuses to do without;
+`unresolved` is the point rather than a failing grade, because an unchecked premise must print on
+every run. The full account is the `PREMISE` invariant in `HANDOFF-PROMPT.md` and is not restated
+here.
+
 **When you have named the next action, take it.** Do not end a turn with a recommendation and a
 request for permission; that converts your own conclusion into another prompt. Ask only when
 proceeding under any assumption would be unsafe, or would waste the work if the assumption is
