@@ -193,8 +193,13 @@ only one that survives without a reader.
   rule, so the rule belongs in every brief you write as well as here.
 - Never `nohup` a worker, a gate or a self-hosted runner.
 - Never force-push.
-- Never read `$?` after a pipe: it measures the last command in it. Read the first element of
-  `PIPESTATUS` instead, or write the exit code into the log yourself before reading it back.
+- Never read a pipeline's exit status as if it were the first command's: `$?`, `&&`, `||`, `if`
+  and `set -e` ALL measure the last command in the pipe. Read the first element of `PIPESTATUS`
+  instead, or write the exit code into the log yourself before reading it back. **And do not
+  pipe a gate at all** -- measured 2026-12-11: `graph-is-fed.py | tail -1 && git push` pushed a
+  tree whose prompt graph the guard had just REFUSED, with the refusal printed one line above
+  the push. The pipe was there to shorten output, which is a reason to pipe a report and never
+  a check: a check's output is short when it passes and is wanted whole when it is not.
 - Never pass a commit message with `-m` when it contains backticks. Write it to a file and use
   `-F`, and pre-test it with `ci.py check-commit-msg` before committing.
 
