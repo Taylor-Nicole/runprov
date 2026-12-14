@@ -9,6 +9,29 @@ is a fix nobody checked.
 
 ## [Unreleased]
 
+### Fixed — two enumerations that trailed their own code, both copied out of here into an article
+
+`verify.py`'s module docstring enumerated **three** shapes reported `UNVERIFIABLE` where
+`check_input` refuses **four**: the fourth is an input that cannot be read now, reaching the
+`except (OSError, ValueError)` arm with the errno as its reason. Measured: `chmod 000` on a
+digested input gives `UNVERIFIABLE ([Errno 13] Permission denied)` and exit **2**, which is none
+of the three listed. **No behaviour changes** — the arm has a citing test (the FIFO case) and
+`docs/public-surface.txt` is byte-identical; what was wrong was the sentence describing it.
+
+**It is the second enumeration in that file to trail its code.** The module already records that
+`ALTERED` was absent from `STATES` after being added, found by Audit B. So the test that covers
+three of the four now names which three and points at the fourth, because `three` written without
+`of four` is how the three were copied onward in the first place.
+
+And ADR-0023's **R-14** grouped a **yanked** release with a deleted one as "no longer resolves".
+PEP 592 exists so that a pin keeps working: a yanked file is excluded from version *selection*,
+and an exact requirement still installs it. Measured twice by different routes — a local PEP 503
+index carrying a yanked file beside a non-yanked sibling, where a bare name resolves past it (the
+control) and `name==version` installs it with a warning; and pip's own source, where the install
+path passes `allow_yanked=True` and a yanked link is rejected only when that is false. This package
+renders exact versions, so nothing it produced was wrong — the rule's stated reason was, and a
+manuscript inherited it as a false claim.
+
 ### Added — the pin block a writer renders and a reader consumes are the same bytes (ADR-0034)
 
 `body_at` is where artifact identity starts, so a pin line the writer emits and the reader does

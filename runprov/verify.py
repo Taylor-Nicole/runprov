@@ -49,12 +49,21 @@ where `verify` correctly reports STALE, `show --stale --rehash` prints `OK resul
 and `STALE work/mid.tsv`. The gate does go red — on the intermediate. The published artifact
 is reported OK in both.
 
-WHAT IT REFUSES TO GUESS. Three shapes are reported UNVERIFIABLE rather than assumed good,
+WHAT IT REFUSES TO GUESS. Four shapes are reported UNVERIFIABLE rather than assumed good,
 because each is a case where a comparison would be meaningless and a green result would be
 a lie: a name outside the project root (`<external>/…`, deliberately not a path), a name
 carrying an escape from `_safe_for_pin` (a file named `a\\nb` and a file named `a<LF>b`
-render identically, so there is no unambiguous way back), and an input the run recorded no
-digest for (`MISSING`). Green must mean checked.
+render identically, so there is no unambiguous way back), an input the run recorded no
+digest for (`MISSING`), and an input that cannot be read NOW -- unreadable, or a FIFO where
+a file was -- which is the `except (OSError, ValueError)` arm below. Green must mean checked.
+
+AND IT SAID THREE UNTIL 2026-12-14, with the fourth arm sitting in the code the whole time.
+Found by a reviewer auditing an ARTICLE that had copied the three from here: `chmod 000` on a
+digested input gives `UNVERIFIABLE ([Errno 13] Permission denied)` and exit 2, which is none of
+the three. The module already records this exact failure against itself further down -- "ALTERED
+HAS BEEN MISSED BY A LIST BEFORE: Audit B found it absent from `STATES` after it was added" --
+so this is the second time an enumeration in this file has trailed its own code. The count that
+cannot drift is the one nothing restates: `check_input`'s UNVERIFIABLE return sites.
 
 AND IT WILL NOT PASS HAVING CHECKED NOTHING. Zero pins found is a non-zero exit with a
 message saying so. "We could not look" rendering as the reassuring answer is the failure

@@ -139,9 +139,19 @@ to differ by a whole case.
 equals the recorded one · **1** it differs, and the differences are listed · **2** the rebuild
 could not look — no snapshot file, no network, no manager, or a blocking host difference.
 
-**R-14.** A package that **no longer resolves** — yanked, deleted, or moved behind an index that
-is gone — is reported **by name with the manager's own error**, never swallowed into a generic
+**R-14.** A package that **no longer resolves** — deleted, or moved behind an index that is
+gone — is reported **by name with the manager's own error**, never swallowed into a generic
 failure. This is the ordinary two-years-later failure, not an edge case.
+
+**AND `yanked` WAS IN THAT LIST UNTIL 2026-12-14, WHICH IS WRONG AND WAS COPIED OUT OF HERE INTO
+A SUBMITTED MANUSCRIPT.** PEP 592 exists precisely so that a pin keeps working: a yanked file is
+excluded from version *selection*, and an exact requirement still installs it. Measured twice by
+different routes — a local PEP 503 index carrying a yanked file beside a non-yanked sibling, where
+a bare name resolves past it (the control) and `name==version` installs it with a warning; and
+pip's own source, where the install path passes `allow_yanked=True` and a yanked link is rejected
+only when that is false. A yanked release therefore does NOT defeat a recorded `name==version`
+list, which is the whole point of the yank mechanism. What it does change is what a *bare* name
+resolves to, and this project records exact versions.
 
 ### The record of the rebuild
 

@@ -23626,7 +23626,15 @@ def test_verify_separates_a_missing_input_from_a_changed_one(tmp_path, monkeypat
 
 
 def test_verify_refuses_to_guess_rather_than_reporting_a_green_it_cannot_justify(tmp_path):
-    """Three shapes where a comparison would be meaningless. Green must mean CHECKED."""
+    """Three of the FOUR shapes where a comparison would be meaningless. Green must mean
+    CHECKED.
+
+    THE FOURTH IS THE TEST BELOW, and saying `three` here without saying that is how the
+    module's own docstring came to enumerate three while the code refused four -- copied from
+    there into a submitted article and found on 2026-12-14 by a reviewer auditing the ARTICLE,
+    not the code. The fourth is an input that cannot be read NOW: a FIFO where a file was, which
+    the next test covers, or an unreadable file, which reaches the same `except (OSError,
+    ValueError)` arm with the errno as its reason."""
     root = tmp_path
     (root / "real.tsv").write_text("x\n", encoding="utf-8")
     cases = [

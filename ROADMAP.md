@@ -16,13 +16,14 @@ citation guards and the gate.
 - Current version: **0.10.0**
 - Last release: **0.10.0** on 2026-11-05
 - Released versions on record: 10
-- Sections awaiting the next release: **4**
+- Sections awaiting the next release: **5**
 
 ## In the next release
 
 Dated sections of `CHANGELOG.md` are the per-release record; these are the entries that
 have landed and are not yet in one.
 
+- Fixed — two enumerations that trailed their own code, both copied out of here into an article
 - Added — the pin block a writer renders and a reader consumes are the same bytes (ADR-0034)
 - Fixed — the decimal-versus-binary megabyte error is 4.9 %, not 4.8 %
 - Added — the build is verified reproducible, a property this project was selling unmeasured
