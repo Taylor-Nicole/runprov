@@ -36,7 +36,14 @@ Measured five times on 2026-11-27, each costing between one day and eighteen:
 * a correction to a sentence about laboratory practice sat in a source **cited eight words later
   in the same paragraph**;
 * a paragraph that argued the opposite of its own point had the intended claim written in the
-  **story table that placed its figure**.
+  **story table that placed its figure**;
+* **and a sixth, 2026-12-21, which is the one that cost an artifact rather than a day.** A submitted
+  figure was declared to carry a false provenance claim because a sweep of all 107 figure versions
+  found no `runs.jsonl` under any path containing `fig22`. True, and the wrong question: the run is
+  kept at `artifacts/fig23`, shared by five generators, and **`redraw/fig22.py` names it on line 34**.
+  Acting on the finding, the face was hand-edited so two TRUE printed numbers became false. **A
+  DERIVED ARTIFACT'S SOURCE IS NAMED IN ITS GENERATOR** -- for anything with a `redraw/` directory
+  here that is one `grep`, and it outranks any sweep of paths bearing the figure's name.
 
 Before concluding something cannot be found, name the three places an answer of that KIND lives --
 a capability this repository already uses, the publisher or parent of the named thing, and the
